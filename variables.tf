@@ -53,11 +53,19 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.config_conformance_packs : (
+        v.template_body == null || ((length(v.template_body) >= 1 && length(v.template_body) <= 51200))
+      )
+    ])
+    error_message = "all of: must be between 1 and 51200 characters (1 further check(s) enforced by the provider, not mirrored here)"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.config_conformance_packs : (
         v.template_s3_uri == null || ((length(v.template_s3_uri) >= 1 && length(v.template_s3_uri) <= 1024) && (can(regex("^s3://", v.template_s3_uri))))
       )
     ])
     error_message = "all of: must be between 1 and 1024 characters; must begin with s3://"
   }
-  # Note: 2 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  # Note: 1 additional provider-side validator is enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
